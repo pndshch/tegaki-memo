@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>てがきメモ | Pinda Lab</title>
+<meta name="description" content="サッと描けるてがきメモ。指でもタッチペンでもOK。PNG保存可。">
+<meta property="og:title" content="てがきメモ">
+<meta property="og:description" content="ブラウザで動く 手書きメモ・お絵かきパッド">
+<meta property="og:url" content="https://pndshch.github.io/tegaki-memo/">
+<meta name="twitter:card" content="summary">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body, html { height: 100%; overflow: hidden; }
+body {
+    background: #2a0a1a;
+    color: #e6edf3;
+    font-family: 'Hiragino Sans', system-ui, sans-serif;
+    height: 100vh;
+    user-select: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.topbar {
+    flex-shrink: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: 12px;
+    background: #1a0a14;
+    border-bottom: 1px solid #2a0a1a;
+}
+.topbar a { color: #c084fc; text-decoration: none; }
+.title { font-weight: 800; }
+
+.canvas-wrap {
+    flex: 1;
+    position: relative;
+    background: #fff;
+    overflow: hidden;
+    touch-action: none;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+.toolbar {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px;
+    background: #1a0a14;
+    border-top: 1px solid #2a0a1a;
+    align-items: center;
+    justify-content: center;
+}
+
+.colors {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.color {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.color:hover { transform: scale(1.1); }
+.color.active {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #c084fc;
+}
+
+.tools {
+    display: flex;
+    gap: 4px;
+    border-left: 1px solid #2a0a1a;
+    padding-left: 6px;
+    margin-left: 4px;
+}
+.tool {
+    width: 36px;
+    height: 36px;
+    background: #2a1428;
+    border: 1px solid #3a1e35;
+    color: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.tool.active {
+    background: #c084fc;
+    color: #1a0a14;
+    border-color: #c084fc;
+}
+
+.size-row {
+    display: flex;
+    gap: 4px;
+    border-left: 1px solid #2a0a1a;
+    padding-left: 6px;
+    margin-left: 4px;
+}
+.size-btn {
+    width: 36px;
+    height: 36px;
+    background: #2a1428;
+    border: 1px solid #3a1e35;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.size-btn.active {
+    background: #c084fc;
+    border-color: #c084fc;
+}
+.size-dot {
+    background: #fff;
+    border-radius: 50%;
+    display: block;
+}
+.size-btn.active .size-dot { background: #1a0a14; }
+
+.actions {
+    display: flex;
+    gap: 4px;
+    border-left: 1px solid #2a0a1a;
+    padding-left: 6px;
+    margin-left: 4px;
+}
+.act {
+    height: 36px;
+    padding: 0 12px;
+    background: #2a1428;
+    border: 1px solid #3a1e35;
+    color: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+}
+.act.danger { background: #4a1a1a; border-color: #6a2a2a; }
+.act.save { background: #1a4a2a; border-color: #2a6a3a; }
+.act.share { background: #1a3a5a; border-color: #2a5a8a; }
+
+.toast {
+    position: fixed;
+    bottom: 100px; left: 50%;
+    transform: translateX(-50%);
+    background: #2ea043;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 100;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="topbar">
+    <a href="https://pndshch.github.io/">← Pinda Lab</a>
+    <span class="title">📝 てがきメモ</span>
+    <span style="color:#6d7680; font-size:11px" id="meta">—</span>
+</div>
+
+<div class="canvas-wrap">
+    <canvas id="canvas"></canvas>
+</div>
+
+<div class="toolbar">
+    <div class="colors" id="colors">
+        <div class="color active" style="background:#000000" data-c="#000000"></div>
+        <div class="color" style="background:#ef4444" data-c="#ef4444"></div>
+        <div class="color" style="background:#f59e0b" data-c="#f59e0b"></div>
+        <div class="color" style="background:#facc15" data-c="#facc15"></div>
+        <div class="color" style="background:#22c55e" data-c="#22c55e"></div>
+        <div class="color" style="background:#3b82f6" data-c="#3b82f6"></div>
+        <div class="color" style="background:#a855f7" data-c="#a855f7"></div>
+        <div class="color" style="background:#ec4899" data-c="#ec4899"></div>
+    </div>
+
+    <div class="size-row" id="sizes">
+        <div class="size-btn" data-s="3"><span class="size-dot" style="width:6px; height:6px"></span></div>
+        <div class="size-btn active" data-s="6"><span class="size-dot" style="width:10px; height:10px"></span></div>
+        <div class="size-btn" data-s="14"><span class="size-dot" style="width:18px; height:18px"></span></div>
+        <div class="size-btn" data-s="28"><span class="size-dot" style="width:24px; height:24px"></span></div>
+    </div>
+
+    <div class="tools">
+        <div class="tool active" data-t="pen" title="ペン">✏️</div>
+        <div class="tool" data-t="eraser" title="けしごむ">⬜</div>
+    </div>
+
+    <div class="actions">
+        <button class="act" id="undo" title="もどす">↶</button>
+        <button class="act danger" id="clear">🗑️ クリア</button>
+        <button class="act save" id="save">💾 保存</button>
+        <button class="act share" id="share">𝕏</button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let strokes = []; // [{points, color, size, tool}]
+let current = null;
+let color = '#000000';
+let size = 6;
+let tool = 'pen';
+const undoStack = [];
+
+function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+}
+window.addEventListener('resize', resize);
+
+function pos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+}
+
+function startStroke(e) {
+    e.preventDefault();
+    const p = pos(e);
+    current = { points: [p], color, size, tool };
+}
+function moveStroke(e) {
+    if (!current) return;
+    e.preventDefault();
+    const p = pos(e);
+    current.points.push(p);
+    drawSegment(current, current.points.length - 2, current.points.length - 1);
+}
+function endStroke() {
+    if (!current) return;
+    if (current.points.length === 1) {
+        // single tap → dot
+        drawDot(current);
+    }
+    strokes.push(current);
+    if (strokes.length > 100) strokes.shift();
+    current = null;
+    updateMeta();
+}
+
+function drawSegment(s, fromIdx, toIdx) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = s.size;
+    ctx.strokeStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
+    ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.beginPath();
+    const a = s.points[fromIdx];
+    const b = s.points[toIdx];
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+}
+function drawDot(s) {
+    ctx.fillStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
+    ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.beginPath();
+    ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+}
+function redraw() {
+    ctx.fillStyle = '#fff';
+    const rect = canvas.getBoundingClientRect();
+    ctx.fillRect(0, 0, rect.width, rect.height);
+    strokes.forEach(s => {
+        if (s.points.length === 1) drawDot(s);
+        else for (let i = 1; i < s.points.length; i++) drawSegment(s, i - 1, i);
+    });
+}
+function updateMeta() {
+    document.getElementById('meta').textContent = strokes.length + ' ストローク';
+}
+
+canvas.addEventListener('mousedown', startStroke);
+canvas.addEventListener('mousemove', moveStroke);
+canvas.addEventListener('mouseup', endStroke);
+canvas.addEventListener('mouseleave', endStroke);
+
+canvas.addEventListener('touchstart', startStroke, { passive: false });
+canvas.addEventListener('touchmove', moveStroke, { passive: false });
+canvas.addEventListener('touchend', endStroke);
+canvas.addEventListener('touchcancel', endStroke);
+
+document.querySelectorAll('.color').forEach(c => c.addEventListener('click', () => {
+    color = c.dataset.c;
+    document.querySelectorAll('.color').forEach(x => x.classList.toggle('active', x === c));
+    if (tool === 'eraser') {
+        // switch back to pen on color pick
+        tool = 'pen';
+        document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x.dataset.t === 'pen'));
+    }
+}));
+document.querySelectorAll('.size-btn').forEach(b => b.addEventListener('click', () => {
+    size = parseInt(b.dataset.s);
+    document.querySelectorAll('.size-btn').forEach(x => x.classList.toggle('active', x === b));
+}));
+document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => {
+    tool = t.dataset.t;
+    document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x === t));
+}));
+
+document.getElementById('undo').addEventListener('click', () => {
+    if (strokes.length === 0) return;
+    strokes.pop();
+    redraw();
+    updateMeta();
+});
+document.getElementById('clear').addEventListener('click', () => {
+    if (strokes.length === 0) return;
+    if (!confirm('全部消しますか?')) return;
+    strokes = [];
+    redraw();
+    updateMeta();
+});
+document.getElementById('save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = 'tegaki-' + Date.now() + '.png';
+    // build a flattened canvas without dpr scaling
+    const out = document.createElement('canvas');
+    const rect = canvas.getBoundingClientRect();
+    out.width = rect.width;
+    out.height = rect.height;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#fff';
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.drawImage(canvas, 0, 0, out.width, out.height);
+    a.href = out.toDataURL('image/png');
+    a.click();
+    showToast('💾 保存しました!');
+});
+document.getElementById('share').addEventListener('click', () => {
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent('てがきメモ で らくがき中! ✏️')}&url=${encodeURIComponent('https://pndshch.github.io/tegaki-memo/')}`, '_blank', 'noopener');
+});
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+resize();
+updateMeta();
+</script>
+</body>
+</html>
