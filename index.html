@@ -4,191 +4,54 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>てがきメモ | Pinda Lab</title>
-<meta name="description" content="サッと描けるてがきメモ。指でもタッチペンでもOK。PNG保存可。">
-<meta property="og:title" content="てがきメモ">
-<meta property="og:description" content="ブラウザで動く 手書きメモ・お絵かきパッド">
+<meta property="og:title" content="Tegaki Note">
 <meta property="og:url" content="https://pndshch.github.io/tegaki-memo/">
-<meta name="twitter:card" content="summary">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body, html { height: 100%; overflow: hidden; }
-body {
-    background: #2a0a1a;
-    color: #e6edf3;
-    font-family: 'Hiragino Sans', system-ui, sans-serif;
-    height: 100vh;
-    user-select: none;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-.topbar {
-    flex-shrink: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 12px;
-    color: #fff;
-    font-size: 12px;
-    background: #1a0a14;
-    border-bottom: 1px solid #2a0a1a;
-}
+body { background: #2a0a1a; color: #e6edf3; font-family: 'Hiragino Sans', system-ui, sans-serif; height: 100vh; user-select: none; overflow: hidden; display: flex; flex-direction: column; }
+.lang-switch { position: fixed; top: 8px; right: 56px; display: flex; gap: 2px; background: rgba(22,27,34,0.9); border: 1px solid #30363d; border-radius: 8px; padding: 3px; z-index: 1000; }
+.lang-btn { background: transparent; border: none; color: #7d8590; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-family: system-ui, sans-serif; }
+.lang-btn.active { background: #c084fc; color: #1a0a14; }
+.topbar { flex-shrink: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; color: #fff; font-size: 12px; background: #1a0a14; border-bottom: 1px solid #2a0a1a; }
 .topbar a { color: #c084fc; text-decoration: none; }
 .title { font-weight: 800; }
-
-.canvas-wrap {
-    flex: 1;
-    position: relative;
-    background: #fff;
-    overflow: hidden;
-    touch-action: none;
-}
-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: crosshair;
-}
-
-.toolbar {
-    flex-shrink: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 8px;
-    background: #1a0a14;
-    border-top: 1px solid #2a0a1a;
-    align-items: center;
-    justify-content: center;
-}
-
-.colors {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-}
-.color {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    cursor: pointer;
-    transition: transform 0.1s;
-}
+.canvas-wrap { flex: 1; position: relative; background: #fff; overflow: hidden; touch-action: none; }
+canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.toolbar { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: #1a0a14; border-top: 1px solid #2a0a1a; align-items: center; justify-content: center; }
+.colors { display: flex; gap: 4px; flex-wrap: wrap; }
+.color { width: 32px; height: 32px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform 0.1s; }
 .color:hover { transform: scale(1.1); }
-.color.active {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px #c084fc;
-}
-
-.tools {
-    display: flex;
-    gap: 4px;
-    border-left: 1px solid #2a0a1a;
-    padding-left: 6px;
-    margin-left: 4px;
-}
-.tool {
-    width: 36px;
-    height: 36px;
-    background: #2a1428;
-    border: 1px solid #3a1e35;
-    color: #fff;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    font-family: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.tool.active {
-    background: #c084fc;
-    color: #1a0a14;
-    border-color: #c084fc;
-}
-
-.size-row {
-    display: flex;
-    gap: 4px;
-    border-left: 1px solid #2a0a1a;
-    padding-left: 6px;
-    margin-left: 4px;
-}
-.size-btn {
-    width: 36px;
-    height: 36px;
-    background: #2a1428;
-    border: 1px solid #3a1e35;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.size-btn.active {
-    background: #c084fc;
-    border-color: #c084fc;
-}
-.size-dot {
-    background: #fff;
-    border-radius: 50%;
-    display: block;
-}
+.color.active { border-color: #fff; box-shadow: 0 0 0 2px #c084fc; }
+.tools { display: flex; gap: 4px; border-left: 1px solid #2a0a1a; padding-left: 6px; margin-left: 4px; }
+.tool { width: 36px; height: 36px; background: #2a1428; border: 1px solid #3a1e35; color: #fff; border-radius: 8px; cursor: pointer; font-size: 16px; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+.tool.active { background: #c084fc; color: #1a0a14; border-color: #c084fc; }
+.size-row { display: flex; gap: 4px; border-left: 1px solid #2a0a1a; padding-left: 6px; margin-left: 4px; }
+.size-btn { width: 36px; height: 36px; background: #2a1428; border: 1px solid #3a1e35; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.size-btn.active { background: #c084fc; border-color: #c084fc; }
+.size-dot { background: #fff; border-radius: 50%; display: block; }
 .size-btn.active .size-dot { background: #1a0a14; }
-
-.actions {
-    display: flex;
-    gap: 4px;
-    border-left: 1px solid #2a0a1a;
-    padding-left: 6px;
-    margin-left: 4px;
-}
-.act {
-    height: 36px;
-    padding: 0 12px;
-    background: #2a1428;
-    border: 1px solid #3a1e35;
-    color: #fff;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
-    font-family: inherit;
-}
+.actions { display: flex; gap: 4px; border-left: 1px solid #2a0a1a; padding-left: 6px; margin-left: 4px; }
+.act { height: 36px; padding: 0 12px; background: #2a1428; border: 1px solid #3a1e35; color: #fff; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 700; font-family: inherit; }
 .act.danger { background: #4a1a1a; border-color: #6a2a2a; }
 .act.save { background: #1a4a2a; border-color: #2a6a3a; }
 .act.share { background: #1a3a5a; border-color: #2a5a8a; }
-
-.toast {
-    position: fixed;
-    bottom: 100px; left: 50%;
-    transform: translateX(-50%);
-    background: #2ea043;
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 24px;
-    font-size: 13px;
-    font-weight: 700;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
-    z-index: 100;
-}
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #2ea043; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 100; }
 .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
+<div class="lang-switch">
+    <button class="lang-btn" data-lang="ja">JP</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+</div>
 <div class="topbar">
-    <a href="https://pndshch.github.io/">← Pinda Lab</a>
-    <span class="title">📝 てがきメモ</span>
+    <a href="https://pndshch.github.io/" data-i18n="back">← Pinda Lab</a>
+    <span class="title" data-i18n="title">📝 てがきメモ</span>
     <span style="color:#6d7680; font-size:11px" id="meta">—</span>
 </div>
 
-<div class="canvas-wrap">
-    <canvas id="canvas"></canvas>
-</div>
+<div class="canvas-wrap"><canvas id="canvas"></canvas></div>
 
 <div class="toolbar">
     <div class="colors" id="colors">
@@ -201,23 +64,20 @@ canvas {
         <div class="color" style="background:#a855f7" data-c="#a855f7"></div>
         <div class="color" style="background:#ec4899" data-c="#ec4899"></div>
     </div>
-
     <div class="size-row" id="sizes">
         <div class="size-btn" data-s="3"><span class="size-dot" style="width:6px; height:6px"></span></div>
         <div class="size-btn active" data-s="6"><span class="size-dot" style="width:10px; height:10px"></span></div>
         <div class="size-btn" data-s="14"><span class="size-dot" style="width:18px; height:18px"></span></div>
         <div class="size-btn" data-s="28"><span class="size-dot" style="width:24px; height:24px"></span></div>
     </div>
-
     <div class="tools">
-        <div class="tool active" data-t="pen" title="ペン">✏️</div>
-        <div class="tool" data-t="eraser" title="けしごむ">⬜</div>
+        <div class="tool active" data-t="pen" data-i18n-title="penTitle" title="ペン">✏️</div>
+        <div class="tool" data-t="eraser" data-i18n-title="eraserTitle" title="けしごむ">⬜</div>
     </div>
-
     <div class="actions">
-        <button class="act" id="undo" title="もどす">↶</button>
-        <button class="act danger" id="clear">🗑️ クリア</button>
-        <button class="act save" id="save">💾 保存</button>
+        <button class="act" id="undo" data-i18n-title="undoTitle" title="もどす">↶</button>
+        <button class="act danger" id="clear" data-i18n="clear">🗑️ クリア</button>
+        <button class="act save" id="save" data-i18n="save">💾 保存</button>
         <button class="act share" id="share">𝕏</button>
     </div>
 </div>
@@ -226,162 +86,107 @@ canvas {
 
 <script>
 'use strict';
+const I18N = {
+    ja: { title: '📝 てがきメモ', back: '← Pinda Lab',
+          penTitle: 'ペン', eraserTitle: 'けしごむ', undoTitle: 'もどす',
+          clear: '🗑️ クリア', save: '💾 保存',
+          confirmClear: '全部消しますか?', saved: '💾 保存しました!',
+          stroke: 'ストローク', shareText: 'てがきメモ で らくがき中! ✏️' },
+    en: { title: '📝 Tegaki Note', back: '← Pinda Lab',
+          penTitle: 'Pen', eraserTitle: 'Eraser', undoTitle: 'Undo',
+          clear: '🗑️ Clear', save: '💾 Save',
+          confirmClear: 'Clear everything?', saved: '💾 Saved!',
+          stroke: 'strokes', shareText: 'Doodling on Tegaki Note ✏️' },
+};
+let curLang = 'ja';
+function applyLang(lang) {
+    curLang = lang;
+    const dict = I18N[lang] || I18N.ja;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (typeof dict[key] === 'string') el.textContent = dict[key]; });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { const key = el.dataset.i18nTitle; if (dict[key]) el.title = dict[key]; });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+    try { localStorage.setItem('pl-lang', lang); } catch {}
+    document.title = dict.title.replace('📝 ', '') + ' | Pinda Lab';
+    updateMeta();
+}
+document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => applyLang(btn.dataset.lang)));
+
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-let strokes = []; // [{points, color, size, tool}]
-let current = null;
-let color = '#000000';
-let size = 6;
-let tool = 'pen';
-const undoStack = [];
+let strokes = [], current = null, color = '#000000', size = 6, tool = 'pen';
 
 function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    canvas.style.width = rect.width + 'px';
-    canvas.style.height = rect.height + 'px';
+    canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+    canvas.style.width = rect.width + 'px'; canvas.style.height = rect.height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     redraw();
 }
 window.addEventListener('resize', resize);
 
-function pos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
-}
-
-function startStroke(e) {
-    e.preventDefault();
-    const p = pos(e);
-    current = { points: [p], color, size, tool };
-}
-function moveStroke(e) {
-    if (!current) return;
-    e.preventDefault();
-    const p = pos(e);
-    current.points.push(p);
-    drawSegment(current, current.points.length - 2, current.points.length - 1);
-}
-function endStroke() {
-    if (!current) return;
-    if (current.points.length === 1) {
-        // single tap → dot
-        drawDot(current);
-    }
-    strokes.push(current);
-    if (strokes.length > 100) strokes.shift();
-    current = null;
-    updateMeta();
-}
-
+function pos(e) { const rect = canvas.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - rect.left, y: t.clientY - rect.top }; }
+function startStroke(e) { e.preventDefault(); current = { points: [pos(e)], color, size, tool }; }
+function moveStroke(e) { if (!current) return; e.preventDefault(); const p = pos(e); current.points.push(p); drawSegment(current, current.points.length - 2, current.points.length - 1); }
+function endStroke() { if (!current) return; if (current.points.length === 1) drawDot(current); strokes.push(current); if (strokes.length > 100) strokes.shift(); current = null; updateMeta(); }
 function drawSegment(s, fromIdx, toIdx) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = s.size;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = s.size;
     ctx.strokeStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
     ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
-    ctx.beginPath();
-    const a = s.points[fromIdx];
-    const b = s.points[toIdx];
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(s.points[fromIdx].x, s.points[fromIdx].y); ctx.lineTo(s.points[toIdx].x, s.points[toIdx].y); ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
 }
 function drawDot(s) {
     ctx.fillStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
     ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
-    ctx.beginPath();
-    ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
 }
 function redraw() {
     ctx.fillStyle = '#fff';
     const rect = canvas.getBoundingClientRect();
     ctx.fillRect(0, 0, rect.width, rect.height);
-    strokes.forEach(s => {
-        if (s.points.length === 1) drawDot(s);
-        else for (let i = 1; i < s.points.length; i++) drawSegment(s, i - 1, i);
-    });
+    strokes.forEach(s => { if (s.points.length === 1) drawDot(s); else for (let i = 1; i < s.points.length; i++) drawSegment(s, i - 1, i); });
 }
-function updateMeta() {
-    document.getElementById('meta').textContent = strokes.length + ' ストローク';
-}
+function updateMeta() { const dict = I18N[curLang] || I18N.ja; document.getElementById('meta').textContent = strokes.length + ' ' + dict.stroke; }
 
 canvas.addEventListener('mousedown', startStroke);
 canvas.addEventListener('mousemove', moveStroke);
 canvas.addEventListener('mouseup', endStroke);
 canvas.addEventListener('mouseleave', endStroke);
-
 canvas.addEventListener('touchstart', startStroke, { passive: false });
 canvas.addEventListener('touchmove', moveStroke, { passive: false });
 canvas.addEventListener('touchend', endStroke);
 canvas.addEventListener('touchcancel', endStroke);
-
-document.querySelectorAll('.color').forEach(c => c.addEventListener('click', () => {
-    color = c.dataset.c;
-    document.querySelectorAll('.color').forEach(x => x.classList.toggle('active', x === c));
-    if (tool === 'eraser') {
-        // switch back to pen on color pick
-        tool = 'pen';
-        document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x.dataset.t === 'pen'));
-    }
-}));
-document.querySelectorAll('.size-btn').forEach(b => b.addEventListener('click', () => {
-    size = parseInt(b.dataset.s);
-    document.querySelectorAll('.size-btn').forEach(x => x.classList.toggle('active', x === b));
-}));
-document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => {
-    tool = t.dataset.t;
-    document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x === t));
-}));
-
-document.getElementById('undo').addEventListener('click', () => {
-    if (strokes.length === 0) return;
-    strokes.pop();
-    redraw();
-    updateMeta();
-});
-document.getElementById('clear').addEventListener('click', () => {
-    if (strokes.length === 0) return;
-    if (!confirm('全部消しますか?')) return;
-    strokes = [];
-    redraw();
-    updateMeta();
-});
+document.querySelectorAll('.color').forEach(c => c.addEventListener('click', () => { color = c.dataset.c; document.querySelectorAll('.color').forEach(x => x.classList.toggle('active', x === c)); if (tool === 'eraser') { tool = 'pen'; document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x.dataset.t === 'pen')); } }));
+document.querySelectorAll('.size-btn').forEach(b => b.addEventListener('click', () => { size = parseInt(b.dataset.s); document.querySelectorAll('.size-btn').forEach(x => x.classList.toggle('active', x === b)); }));
+document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => { tool = t.dataset.t; document.querySelectorAll('.tool').forEach(x => x.classList.toggle('active', x === t)); }));
+document.getElementById('undo').addEventListener('click', () => { if (strokes.length === 0) return; strokes.pop(); redraw(); updateMeta(); });
+document.getElementById('clear').addEventListener('click', () => { const dict = I18N[curLang] || I18N.ja; if (strokes.length === 0) return; if (!confirm(dict.confirmClear)) return; strokes = []; redraw(); updateMeta(); });
 document.getElementById('save').addEventListener('click', () => {
-    const a = document.createElement('a');
-    a.download = 'tegaki-' + Date.now() + '.png';
-    // build a flattened canvas without dpr scaling
+    const dict = I18N[curLang] || I18N.ja;
+    const a = document.createElement('a'); a.download = 'tegaki-' + Date.now() + '.png';
     const out = document.createElement('canvas');
     const rect = canvas.getBoundingClientRect();
-    out.width = rect.width;
-    out.height = rect.height;
+    out.width = rect.width; out.height = rect.height;
     const octx = out.getContext('2d');
-    octx.fillStyle = '#fff';
-    octx.fillRect(0, 0, out.width, out.height);
+    octx.fillStyle = '#fff'; octx.fillRect(0, 0, out.width, out.height);
     octx.drawImage(canvas, 0, 0, out.width, out.height);
-    a.href = out.toDataURL('image/png');
-    a.click();
-    showToast('💾 保存しました!');
+    a.href = out.toDataURL('image/png'); a.click();
+    showToast(dict.saved);
 });
 document.getElementById('share').addEventListener('click', () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent('てがきメモ で らくがき中! ✏️')}&url=${encodeURIComponent('https://pndshch.github.io/tegaki-memo/')}`, '_blank', 'noopener');
+    const dict = I18N[curLang] || I18N.ja;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(dict.shareText)}&url=${encodeURIComponent('https://pndshch.github.io/tegaki-memo/')}`, '_blank', 'noopener');
 });
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1500); }
 
-function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1500);
-}
-
+let initLang;
+try { initLang = localStorage.getItem('pl-lang'); } catch {}
+if (!initLang) { const nav = (navigator.language || 'ja').toLowerCase(); initLang = nav.startsWith('ja') ? 'ja' : 'en'; }
+applyLang(initLang);
 resize();
-updateMeta();
 </script>
 </body>
 </html>
